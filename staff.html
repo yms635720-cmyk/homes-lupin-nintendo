@@ -5,6 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>직원용 · 홈즈앤루팡 홍대점 닌텐도</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body data-mode="staff">
+<main>
+  <div class="hd"><h1>홈즈앤루팡 홍대점 닌텐도 게임 현황</h1><button class="rf" id="refresh">새로고침</button></div>
+  <p class="sub" id="upd"></p>
+
+  <div class="staffbar" id="staffbar">
+    <span id="staffmsg">직원 모드 · 버튼을 누르면 바로 반영돼요</span>
+    <button id="viewbtn">손님 화면 보기</button>
+  </div>
+
+  <section class="hero" aria-label="요약">
+    <div><b id="nKinds">0</b><span>게임 종류</span></div>
+    <div><b id="nTotal">0</b><span>닌텐도 내장</span></div>
+    <div class="a"><b id="nAvail">0</b><span>칩 사용 가능</span></div>
+    <div class="u"><b id="nUse">0</b><span>칩 사용 중</span></div>
+  </section>
+
+  <div class="tabrow">
+    <div class="tabs" id="tabs" role="group" aria-label="필터">
+      <button data-f="all" aria-pressed="true">전체</button>
+      <button data-f="built" aria-pressed="false">닌텐도 내장</button>
+      <button data-f="rent" aria-pressed="false">대여용 칩</button>
+      <button data-f="avail" aria-pressed="false">사용 가능</button>
+      <button data-f="use" aria-pressed="false">사용 중</button>
+    </div>
+    <button class="sortbtn" id="sortbtn" aria-pressed="false">ㄱ-ㅎ 순</button>
+  </div>
+
+  <div class="list" id="list"></div>
+  <p class="note">게임을 누르면 설명과 직원 설정이 나와요.</p>
+</main>
+
+<div class="sheet-bg" id="bg" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="gate" id="gate">
+  <form id="pinform">
+    <h2>직원 확인</h2>
+    <p>직원 PIN을 입력해 주세요. 한 번 입력하면 이 기기에 기억돼요.</p>
+    <input id="pininput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="직원 PIN">
+    <div class="err" id="pinerr" role="alert"></div>
+    <button type="submit">확인</button>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>직원용 · 홈즈앤루팡 홍대점 닌텐도</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="staff">
