@@ -2,7 +2,7 @@
   "use strict";
   var STAFF = document.body.dataset.mode === "staff";
   var API = String(CFG.url).replace(/\/+$/, "") + "/rest/v1";
-  var COLS = "id,name,type,total,in_use,genre,players,description,updated_at";
+  var COLS = "id,name,type,total,in_use,genre,players,description,updated_at,thumb";
   var TL = { built: "닌텐도 내장", rent: "대여용 칩" };
   var G = [], filter = "all", sortOn = false, guestView = false, pin = "", openId = null, busy = false;
   var imgCache = {}, edit = null, saving = false;
@@ -59,6 +59,23 @@
     $("upd").textContent = when ? "마지막 업데이트 " + when : "";
   }
 
+  function oneLine(s) { return String(s || "").split("\n")[0].trim(); }
+  function cardInner(g, src, right) {
+    return '<div class="th">' + (src ? '<img alt="" src="' + esc(src) + '">' : "<span>이미지<br>없음</span>") + '</div>' +
+      '<div class="t"><strong>' + esc(g.name) + '</strong><div class="one">' + esc(oneLine(g.description)) + '</div>' +
+      '<div class="mt"><span class="tag ' + g.type + '">' + TL[g.type] + "</span>" + (g.players ? '<span class="pl">인원 ' + esc(g.players) + "</span>" : "") + "</div></div>" + right;
+  }
+  function previewInner() {
+    var g = byId(openId);
+    var src = edit.image !== undefined ? edit.image : (imgCache[openId] || g.thumb || "");
+    var d = { name: edit.name.trim() || "(이름 없음)", type: edit.type, total: edit.total, in_use: g.in_use, players: edit.players.trim(), description: edit.description };
+    var right = d.type === "rent"
+      ? '<div class="st ok"><b>' + (d.total - d.in_use) + "/" + d.total + "</b>사용 가능</div>"
+      : '<div class="nr">대여 필요없음</div>';
+    return cardInner(d, src, right);
+  }
+  function updatePreview() { if (edit && $("pvCard")) $("pvCard").innerHTML = previewInner(); }
+
   function render() {
     var on = canEdit();
     var rows = G.filter(function (g) {
@@ -78,8 +95,7 @@
         ? '<div class="acts"><button class="use" data-use="' + g.id + '"' + (a < 1 || busy ? " disabled" : "") + ' aria-label="대여 (사용 가능 수 줄이기)">−</button>' +
           '<button class="ret" data-ret="' + g.id + '"' + (g.in_use < 1 || busy ? " disabled" : "") + ' aria-label="반납 (사용 가능 수 늘리기)">+</button></div>'
         : "";
-      return '<div class="row"><button class="game" data-id="' + g.id + '"><div class="t"><strong>' + esc(g.name) +
-        '</strong><span class="tag ' + g.type + '">' + TL[g.type] + "</span></div>" + right + "</button>" + acts + "</div>";
+      return '<div class="row"><button class="game" data-id="' + g.id + '">' + cardInner(g, g.thumb, right) + "</button>" + acts + "</div>";
     }).join("");
   }
 
@@ -94,6 +110,7 @@
   function updateImageBox() {
     if (openId === null || !$("imgbox")) return;
     $("imgbox").innerHTML = imgInner(openId);
+    updatePreview();
   }
   function loadImage(id) {
     if (imgCache.hasOwnProperty(id)) return;
@@ -135,7 +152,8 @@
     var tag = '<span class="tag ' + v.type + '">' + TL[v.type] + "</span>";
     var staffPanel = "";
     if (on) {
-      staffPanel = '<div class="ed"><h3>직원 설정</h3><div class="seg">' +
+      staffPanel = '<div class="pv"><h3>미리보기 (손님 목록 화면)</h3><div class="row"><div class="game" id="pvCard">' + previewInner() + '</div></div></div>' +
+        '<div class="ed"><h3>직원 설정</h3><div class="seg">' +
         ["built", "rent"].map(function (k) { return '<button type="button" data-type="' + k + '" aria-pressed="' + (edit.type === k) + '">' + TL[k] + "</button>"; }).join("") +
         "</div>" +
         (edit.type === "rent"
@@ -155,7 +173,7 @@
     if (!g) return;
     openId = id;
     edit = canEdit()
-      ? { name: g.name, type: g.type, total: g.total, genre: g.genre, players: g.players, description: g.description, image: undefined }
+      ? { name: g.name, type: g.type, total: g.total, genre: g.genre, players: g.players, description: g.description, image: undefined, thumb: undefined }
       : null;
     renderSheet();
     $("bg").classList.add("on");
@@ -178,7 +196,13 @@
           var x = c.getContext("2d");
           x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
           x.drawImage(im, 0, 0, c.width, c.height);
-          resolve(c.toDataURL("image/jpeg", 0.82));
+          var T = 112, tc = document.createElement("canvas");
+          tc.width = T; tc.height = T;
+          var tx = tc.getContext("2d");
+          tx.fillStyle = "#fff"; tx.fillRect(0, 0, T, T);
+          var m = Math.min(im.width, im.height);
+          tx.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, T, T);
+          resolve({ img: c.toDataURL("image/jpeg", 0.82), thumb: tc.toDataURL("image/jpeg", 0.7) });
         };
         im.src = fr.result;
       };
@@ -200,6 +224,7 @@
       p_genre: edit.genre.trim(), p_players: edit.players.trim(), p_description: edit.description
     };
     if (edit.image !== undefined) body.p_image = edit.image;
+    if (edit.thumb !== undefined) body.p_thumb = edit.thumb;
     var id = g.id, newImg = edit.image;
     call("/rpc/staff_update_game", "POST", body).then(function () {
       if (newImg !== undefined) imgCache[id] = newImg;
@@ -278,7 +303,7 @@
         if (v >= 1 && v <= 99) { edit.total = v; renderSheet(); }
       }
       else if (e.target.closest("#pickImg")) $("fileIn").click();
-      else if (e.target.closest("#delImg")) { edit.image = ""; updateImageBox(); }
+      else if (e.target.closest("#delImg")) { edit.image = ""; edit.thumb = ""; updateImageBox(); }
       else if (e.target.closest("#saveBtn")) saveEdit();
     });
     $("sheet").addEventListener("input", function (e) {
@@ -288,15 +313,17 @@
       else if (id === "fGenre") edit.genre = e.target.value;
       else if (id === "fPlayers") edit.players = e.target.value;
       else if (id === "fDesc") edit.description = e.target.value;
+      else return;
+      updatePreview();
     });
     $("sheet").addEventListener("change", function (e) {
       if (!edit || e.target.id !== "fileIn") return;
       var f = e.target.files && e.target.files[0];
       if (!f) return;
       if (!/^image\//.test(f.type)) { $("saveErr").textContent = "이미지 파일만 올릴 수 있어요."; return; }
-      fileToDataUrl(f).then(function (url) {
+      fileToDataUrl(f).then(function (r) {
         if (!edit) return;
-        edit.image = url;
+        edit.image = r.img; edit.thumb = r.thumb;
         updateImageBox();
         if ($("saveErr")) $("saveErr").textContent = "";
       }).catch(function () { if ($("saveErr")) $("saveErr").textContent = "이미지를 읽지 못했어요. 다른 사진으로 해 보세요."; });
