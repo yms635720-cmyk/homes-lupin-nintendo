@@ -2,7 +2,7 @@
   "use strict";
   var STAFF = document.body.dataset.mode === "staff";
   var API = String(CFG.url).replace(/\/+$/, "") + "/rest/v1";
-  var COLS = "id,name,type,total,in_use,genre,players,description,updated_at,thumb";
+  var COLS = "id,name,type,total,in_use,genre,players,description,updated_at,thumb,summary";
   var TL = { built: "닌텐도 내장", rent: "대여용 칩" };
   var G = [], filter = "all", sortOn = false, guestView = false, pin = "", openId = null, busy = false;
   var imgCache = {}, edit = null, saving = false;
@@ -62,13 +62,13 @@
   function oneLine(s) { return String(s || "").split("\n")[0].trim(); }
   function cardInner(g, src, right) {
     return '<div class="th">' + (src ? '<img alt="" src="' + esc(src) + '">' : "<span>이미지<br>없음</span>") + '</div>' +
-      '<div class="t"><strong>' + esc(g.name) + '</strong><div class="one">' + esc(oneLine(g.description)) + '</div>' +
+      '<div class="t"><strong>' + esc(g.name) + '</strong>' + (g.summary ? '<div class="one">' + esc(g.summary) + "</div>" : "") +
       '<div class="mt"><span class="tag ' + g.type + '">' + TL[g.type] + "</span>" + (g.players ? '<span class="pl">인원 ' + esc(g.players) + "</span>" : "") + "</div></div>" + right;
   }
   function previewInner() {
     var g = byId(openId);
     var src = edit.image !== undefined ? edit.image : (imgCache[openId] || g.thumb || "");
-    var d = { name: edit.name.trim() || "(이름 없음)", type: edit.type, total: edit.total, in_use: g.in_use, players: edit.players.trim(), description: edit.description };
+    var d = { name: edit.name.trim() || "(이름 없음)", type: edit.type, total: edit.total, in_use: g.in_use, players: edit.players.trim(), description: edit.description, summary: edit.summary.trim() };
     var right = d.type === "rent"
       ? '<div class="st ok"><b>' + (d.total - d.in_use) + "/" + d.total + "</b>사용 가능</div>"
       : '<div class="nr">대여 필요없음</div>';
@@ -152,7 +152,8 @@
     var tag = '<span class="tag ' + v.type + '">' + TL[v.type] + "</span>";
     var staffPanel = "";
     if (on) {
-      staffPanel = '<div class="pv"><h3>미리보기 (손님 목록 화면)</h3><div class="row"><div class="game" id="pvCard">' + previewInner() + '</div></div></div>' +
+      staffPanel = '<div class="box sumbox"><small>한 줄 소개 (목록·미리보기에 보이는 짧은 글)</small><input id="fSummary" value="' + esc(edit.summary) + '" maxlength="40" aria-label="한 줄 소개"></div>' +
+        '<div class="pv"><h3>미리보기 (손님 목록 화면)</h3><div class="row"><div class="game" id="pvCard">' + previewInner() + '</div></div></div>' +
         '<div class="ed"><h3>직원 설정</h3><div class="seg">' +
         ["built", "rent"].map(function (k) { return '<button type="button" data-type="' + k + '" aria-pressed="' + (edit.type === k) + '">' + TL[k] + "</button>"; }).join("") +
         "</div>" +
@@ -173,7 +174,7 @@
     if (!g) return;
     openId = id;
     edit = canEdit()
-      ? { name: g.name, type: g.type, total: g.total, genre: g.genre, players: g.players, description: g.description, image: undefined, thumb: undefined }
+      ? { name: g.name, type: g.type, total: g.total, genre: g.genre, players: g.players, description: g.description, summary: g.summary || "", image: undefined, thumb: undefined }
       : null;
     renderSheet();
     $("bg").classList.add("on");
@@ -221,7 +222,7 @@
     setMsg("저장 중…");
     var body = {
       p_pin: pin, p_id: g.id, p_name: name, p_type: edit.type, p_total: edit.total,
-      p_genre: edit.genre.trim(), p_players: edit.players.trim(), p_description: edit.description
+      p_genre: edit.genre.trim(), p_players: edit.players.trim(), p_description: edit.description, p_summary: edit.summary.trim()
     };
     if (edit.image !== undefined) body.p_image = edit.image;
     if (edit.thumb !== undefined) body.p_thumb = edit.thumb;
@@ -313,6 +314,7 @@
       else if (id === "fGenre") edit.genre = e.target.value;
       else if (id === "fPlayers") edit.players = e.target.value;
       else if (id === "fDesc") edit.description = e.target.value;
+      else if (id === "fSummary") edit.summary = e.target.value;
       else return;
       updatePreview();
     });
