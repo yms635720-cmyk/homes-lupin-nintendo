@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>홈즈앤루팡 홍대점 닌텐도 게임 현황</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body data-mode="guest">
 <main>
@@ -31,6 +32,7 @@
 
   <div class="list" id="list"></div>
   <p class="note">게임을 누르면 설명을 볼 수 있어요.</p>
+  <div class="theme" id="theme" role="group" aria-label="화면 색상"><button data-th="light" aria-pressed="false">밝은 색감</button><button data-th="dark" aria-pressed="false">어두운 색감</button></div>
 </main>
 
 <div class="sheet-bg" id="bg" role="dialog" aria-modal="true" aria-labelledby="sTitle">
@@ -38,6 +40,6 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
