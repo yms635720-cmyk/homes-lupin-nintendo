@@ -334,6 +334,20 @@
 
     $("bg").addEventListener("click", function (e) { if (e.target === $("bg")) closeSheet(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+    function curTheme() {
+      return document.documentElement.getAttribute("data-theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    }
+    function markTheme() {
+      var c = curTheme();
+      Array.prototype.forEach.call($("theme").children, function (b) { b.setAttribute("aria-pressed", b.dataset.th === c); });
+    }
+    $("theme").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      document.documentElement.setAttribute("data-theme", b.dataset.th);
+      try { localStorage.setItem("theme", b.dataset.th); } catch (x) {}
+      markTheme();
+    });
+    markTheme();
     $("tabs").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       filter = b.dataset.f;
