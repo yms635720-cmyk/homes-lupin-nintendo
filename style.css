@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .mt{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
 .mt .tag{margin-top:0}
 .pl{font-size:.75rem;color:var(--sub)}
+.sumbox{margin-top:14px}
 .pv{margin:14px 0}
 .pv h3{margin:0 0 8px;font-size:.875rem;color:var(--sub);font-weight:600}
 .right{display:flex;flex-direction:column;gap:8px;min-width:0}
