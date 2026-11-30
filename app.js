@@ -5,7 +5,7 @@
   var COLS = "id,name,type,total,in_use,genre,players,description,updated_at,thumb,summary";
   var TL = { built: "닌텐도 내장", rent: "대여용 칩" };
   var G = [], filter = "all", sortOn = false, guestView = false, pin = "", openId = null, busy = false;
-  var imgCache = {}, edit = null, saving = false;
+  var imgCache = {}, edit = null, saving = false, q = "";
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -59,16 +59,18 @@
     $("upd").textContent = when ? "마지막 업데이트 " + when : "";
   }
 
+  function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
+  function matchQ(g) { return norm(g.name + " " + g.genre + " " + g.summary).indexOf(q) >= 0; }
   function oneLine(s) { return String(s || "").split("\n")[0].trim(); }
   function cardInner(g, src, right) {
     return '<div class="th">' + (src ? '<img alt="" src="' + esc(src) + '">' : "<span>이미지<br>없음</span>") + '</div>' +
       '<div class="t"><strong>' + esc(g.name) + '</strong>' + (g.summary ? '<div class="one">' + esc(g.summary) + "</div>" : "") +
-      '<div class="mt"><span class="tag ' + g.type + '">' + TL[g.type] + "</span>" + (g.players ? '<span class="pl">인원 ' + esc(g.players) + "</span>" : "") + "</div></div>" + right;
+      '<div class="mt"><span class="tag ' + g.type + '">' + TL[g.type] + "</span>" + (g.genre ? '<span class="pl">' + esc(g.genre) + "</span>" : "") + (g.players ? '<span class="pl">인원 ' + esc(g.players) + "</span>" : "") + "</div></div>" + right;
   }
   function previewInner() {
     var g = byId(openId);
     var src = edit.image !== undefined ? edit.image : (imgCache[openId] || g.thumb || "");
-    var d = { name: edit.name.trim() || "(이름 없음)", type: edit.type, total: edit.total, in_use: g.in_use, players: edit.players.trim(), description: edit.description, summary: edit.summary.trim() };
+    var d = { name: edit.name.trim() || "(이름 없음)", type: edit.type, total: edit.total, in_use: g.in_use, players: edit.players.trim(), description: edit.description, summary: edit.summary.trim(), genre: edit.genre.trim() };
     var right = d.type === "rent"
       ? '<div class="st ok"><b>' + (d.total - d.in_use) + "/" + d.total + "</b>사용 가능</div>"
       : '<div class="nr">대여 필요없음</div>';
@@ -79,13 +81,14 @@
   function render() {
     var on = canEdit();
     var rows = G.filter(function (g) {
+      if (q && !matchQ(g)) return false;
       if (filter === "avail") return g.type === "rent" && avail(g) > 0;
       if (filter === "use") return g.type === "rent" && g.in_use > 0;
       if (filter !== "all") return g.type === filter;
       return true;
     });
     if (sortOn) rows = rows.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
-    if (!rows.length) { $("list").innerHTML = '<div class="empty">해당하는 게임이 없어요.</div>'; return; }
+    if (!rows.length) { $("list").innerHTML = '<div class="empty">' + (q ? "검색 결과가 없어요." : "해당하는 게임이 없어요.") + "</div>"; return; }
     $("list").innerHTML = rows.map(function (g) {
       var a = avail(g), ok = a > 0;
       var right = g.type === "rent"
@@ -348,6 +351,11 @@
       markTheme();
     });
     markTheme();
+    $("search").addEventListener("input", function () { q = norm(this.value); render(); });
+    $("search").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+    $("toTop").onclick = function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
     $("tabs").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       filter = b.dataset.f;
