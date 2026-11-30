@@ -356,6 +356,10 @@
     $("toTop").onclick = function () {
       window.scrollTo({ top: 0, behavior: window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
+    var tt = document.querySelector(".totop");
+    function tsc() { tt.classList.toggle("show", window.scrollY > 300); }
+    window.addEventListener("scroll", tsc, { passive: true });
+    tsc();
     $("tabs").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       filter = b.dataset.f;
