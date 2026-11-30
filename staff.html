@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>직원용 · 홈즈앤루팡 홍대점 닌텐도</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body data-mode="staff">
@@ -36,9 +36,11 @@
     <button class="sortbtn" id="sortbtn" aria-pressed="false">ㄱ-ㅎ 순</button>
   </div>
 
+  <input class="search" id="search" type="search" placeholder="게임 이름·장르 검색" aria-label="게임 검색" autocomplete="off" enterkeyhint="search">
   <div class="list" id="list"></div>
   <p class="note">게임을 누르면 설명과 직원 설정이 나와요.</p>
   <div class="theme" id="theme" role="group" aria-label="화면 색상"><button data-th="light" aria-pressed="false">밝은 색감</button><button data-th="dark" aria-pressed="false">어두운 색감</button></div>
+  <div class="totop"><button type="button" id="toTop" aria-label="맨 위로 가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
 </main>
 
 <div class="sheet-bg" id="bg" role="dialog" aria-modal="true" aria-labelledby="sTitle">
@@ -56,6 +58,6 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
